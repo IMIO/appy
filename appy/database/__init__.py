@@ -17,9 +17,9 @@ from . import pickles
 from .lock import Lock
 from .lazy import Lazy
 from .vault import Vault
-from ..utils import br, mb
 from .catalog import Catalog
 from .trans import Transaction
+from ..utils import br, bn, mb
 from ..utils import path as putils
 from ..utils import multicall, Function
 from .vault import Config as VaultConfig
@@ -68,6 +68,8 @@ TOG_TO_RW    = f'You are about to toggle the database in read/write mode.' \
                f'be responsible for making the database read-only.{br}{br}' \
                f'Proceed anyway?'
 TOG_DONE     = 'Database is now %s.'
+CE_SUBJECT   = 'Final conflict error while executing %s'
+CE_BODY      = f'Hi admin,{bn}{bn}A final conflict error occurred.{bn}{bn}%s.'
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 class Config:
@@ -691,6 +693,10 @@ class Database:
                         part = NO_REPLAY if handler.noReplay else ''
                         text = M_TRANS_ERR % (method, part, str(err))
                         handler.log('app', 'error', text)
+                        # Send a mail to admin
+                        admin = tool.search1('User', login='admin')
+                        admin.notify(CE_SUBJECT % method, CE_BODY % str(err),
+                                     typE=1)
                         break
                     else:
                         text = M_RETRY % (method, str(err), attempts)

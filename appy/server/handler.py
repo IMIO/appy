@@ -20,7 +20,7 @@ from .traversal import Traversal
 from ..database.log import Logger
 from ..model.utils import Object as O
 from ..pod.actions import EvaluationError
-from ..utils import Function, asDict, MessageException
+from ..utils import Function, asDict, MessageException, bn
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 TRANS_RETRY = '%s on %s :: Conflict occurred :: %s :: Transaction replay #%d...'
@@ -40,6 +40,8 @@ HEADER_OL   = 'Got more than %d headers.'
 UNKNOWN_IP  = '‹Unknown IP›'
 HEAD_ST     = 'HTTP headers for the current request @%s:'
 HEAD_NO     = '  no header found.'
+CE_SUBJECT  = 'Final conflict error while handling %s'
+CE_BODY      = f'Hi admin,{bn}{bn}A final conflict error occurred.{bn}{bn}%s.'
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 class MethodsCache(dict):
@@ -564,9 +566,14 @@ class HttpHandler(Handler):
                 # Return an error if is was the last attempt
                 if attempts == maxAttempts or self.noReplay:
                     part = NO_REPLAY if self.noReplay else ''
-                    self.log('app', 'error', TRANS_ERR % (part, str(err)))
+                    text = TRANS_ERR % (part, str(err))
+                    self.log('app', 'error', text)
                     self.resp.code = HTTPStatus.SERVICE_UNAVAILABLE # 503
                     r = Error.get(self.resp, self.traversal)
+                    # Send a mail to admin
+                    admin = self.tool.search1('User', login='admin')
+                    admin.notify(CE_SUBJECT % self.getPath(), CE_BODY % text,
+                                 typE=1)
                     break
                 else:
                     text = TRANS_RETRY % (self.httpMethod, self.getPath(),

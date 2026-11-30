@@ -10,6 +10,7 @@ from .base import Base
 from ..utils import bn
 from .fields import Show
 from .searches import Search
+from .notify import Notifier
 from .fields.date import Date
 from .fields.poor import Poor
 from .fields.list import List
@@ -42,6 +43,7 @@ SSO_USR_KO = 'SSO user "%s" could not be authenticated.'
 COOKIE_KO  = 'Unreadable cookie (%s).'
 SOL_KO     = 'When p_solely is True, p_role must be a single role and p_o ' \
              'must be None.'
+NOT_T_KO   = 'Unknown notification type "%s".'
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 class User(Base):
@@ -138,6 +140,14 @@ class User(Base):
     # Store, in an index, the number of unread notifications
     unread = Integer(show=False, indexed=True, persist=False,
                      default=Notification.computeUnread, label='User')
+
+    def notify(self, subject, body, typE=Notifier.INTERNAL):
+        '''Sends a notification to p_self, with this p_subject and p_body'''
+        tool = self.tool
+        method = tool.notificationMethods.get(typE)
+        if not method:
+            raise Exception(NOT_T_KO % typE)
+        method(tool, self, self.login, subject, body, privilegeType='user')
 
     #  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -
     #                         Title, name, first name

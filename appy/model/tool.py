@@ -460,6 +460,12 @@ class Tool(Base):
                  privilegeType=privilegeType, sender=sender,
                  userMethod=userMethod, excludeExpression=excludeExpression)
 
+    # Notification methods, per type
+    notificationMethods = {
+      Notifier.INTERNAL: notify,
+      Notifier.EMAIL: sendMailIf
+    }
+
     #  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -
     #                            Main methods
     #  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -

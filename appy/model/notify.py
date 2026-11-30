@@ -232,6 +232,10 @@ class Notifier:
                 'config.notify.'
     NOTIF_INI = 'Generating notification "%s" from "%s"...'
 
+    # Types of notifications
+    INTERNAL = 0 # An internal notification
+    EMAIL    = 1 # An e-mail
+
     def __init__(self, config, log=None):
         # The related Config object allowing to customize the notification
         # process.
