@@ -69,7 +69,7 @@ class Compromiser(Evaluator):
     # expressions or statement parts.
 
     banned = ['exec', 'eval', 'input', 'compile', 'getattr', 'setattr',
-             'hasattr', 'open', 'print', 'import', 'del', 'global']
+             'hasattr', 'open', 'print', 'import', 'del', 'global', 'file']
 
     # Regular expression representing a Python method name surrounded by double
     # underscores.
