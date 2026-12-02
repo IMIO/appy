@@ -21,7 +21,7 @@ class Make(Program):
     '''This program allows to create or update an app or a site'''
 
     # We can create/update the following artefacts
-    allowedTargets = ('app', 'site', 'ext')
+    allowedTargets = 'app', 'site', 'ext'
 
     # Help messages
     APP_S   = 'url=<url>,[type=<type>,name=<name>,branch=<branch>,' \

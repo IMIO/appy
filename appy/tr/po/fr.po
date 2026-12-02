@@ -2249,6 +2249,10 @@ msgid "Tool"
 msgstr "Configuration"
 
 #. Default: "Configuration"
+msgid "Tool_phase_main"
+msgstr "Configuration"
+
+#. Default: "Configuration"
 msgid "Tool_page_main"
 msgstr "Configuration"
 
@@ -2259,6 +2263,10 @@ msgstr "Utilisateurs"
 #. Default: "Users"
 msgid "Tool_users"
 msgstr "Utilisateurs"
+
+#. Default: "The Zone"
+msgid "Tool_phase_admin"
+msgstr "La Zone"
 
 #. Default: "Online"
 msgid "Tool_page_online"
