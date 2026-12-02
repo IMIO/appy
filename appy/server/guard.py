@@ -417,7 +417,8 @@ class Guard:
     def askPasswordReinit(self, tool):
         '''A user (anonymous) does not remember its password. Send him a mail
            containing a link that will trigger password re-initialisation.'''
-        login = (tool.req.rlogin or '').strip()
+        req = tool.req
+        login = (req.rlogin or '').strip()
         _ = tool.translate
         # All return messages must not be fleeting
         tool.resp.fleetingMessage = False
@@ -441,6 +442,8 @@ class Guard:
             f.write(token)
         # Send an email
         urlI = f'{tool.url}/guard/doPasswordReinit?login={login}&token={token}'
+        if req.context:
+            urlI = f'{urlI}&context={req.context}'
         subject = _('reinit_password')
         map = {'url':urlI, 'siteUrl':tool.siteUrl}
         body= _('reinit_password_body', mapping=map, asText=True)
@@ -528,86 +531,99 @@ class Guard:
       <a href=":loginUrl"><span>:_('app_connect')</span></a>
      </div>''')
 
-    # The login form
-    pxLogin = Px('''
-     <!-- Popup for reinitializing the password -->
-     <div if="isAnon and config.security.activateForgotPassword"
-          id="askPasswordReinitPopup" class="popup">
+    # The form allowing to ask a password reinitialisation
+    pxReinitPassword = Px('''
+     <div id="reinitPopup" class="popup">
       <form id="askPasswordReinitForm" method="post"
             action=":f'{tool.url}/guard/askPasswordReinit'">
-       <div align="center">
-        <p>:_('app_login')</p>
+
+       <div class="rcontent">
+        <!-- Encode the user login -->
         <input type="text" size="35" name="rlogin" id="rlogin" value=""
-               required="required"/>
-        <br/><br/>
-        <input type="submit" value=":_('ask_password_reinit')"/>
-        <input type="button" onclick="closePopup('askPasswordReinitPopup')"
-               value=":_('object_cancel')"/>
+               placeholder=":_('app_login')" required="required"/>
+
+        <!-- Select a context if mandatory -->
+        <x if="chooseCtx">:ctx.pxOnLogin</x>
+       </div>
+
+       <!-- The OK and Cancel buttons -->
+       <div class="topSpace" align="center">
+         <input type="submit" value=":_('ask_password_reinit')"/>
+         <input type="button" onclick="closePopup('reinitPopup')"
+                value=":_('object_cancel')"/>
        </div>
       </form>
-     </div>
+     </div>''')
 
-     <!-- The login box -->
-     <div var="cfg=config.security;
-               discreetBox=showLoginBox == 'discreet';
-               display='none' if discreetBox and not req.stay else 'block'"
-          class=":guard.getLoginBoxCss(discreetBox)"
-          style=":f'display:{display}'">
+    # The login form
+    pxLogin = Px('''
+     <x var="cfg=config.security;
+             ctx=cfg.authContext;
+             chooseCtx=ctx and ctx.chooseOnLogin">
 
-      <!-- Allow to hide the box when relevant -->
-      <img if="discreetBox" src=":svg('close')" style="float:right"
-           onclick="toggleLoginBox(false)" class="clickable iconXS"/>
+      <!-- The popup for reinitalising the password -->
+      <x if="isAnon and cfg.activateForgotPassword">:guard.pxReinitPassword</x>
 
-      <!-- A (possibly clickable) logo -->
-      <div align="center">::guard.getLoginLogo(tool, discreetBox, url)</div>
+      <!-- The login box -->
+      <div var="discreetBox=showLoginBox == 'discreet';
+                display='none' if discreetBox and not req.stay else 'block'"
+           class=":guard.getLoginBoxCss(discreetBox)"
+           style=":f'display:{display}'">
 
-      <h1>::_('app_name')</h1>
-      <center class="sub">:_('please_connect')</center>
-      <div class="loginSpace"></div>
-      <form id="loginForm" name="loginForm" method="post" class="login"
-            action=":f'{tool.url}/guard/enter'">
+       <!-- Allow to hide the box when relevant -->
+       <img if="discreetBox" src=":svg('close')" style="float:right"
+            onclick="toggleLoginBox(false)" class="clickable iconXS"/>
 
-       <!-- Login fields  -->
-       <center><input type="text" name="login" id="login" value=""
-                placeholder=":_('app_login')" autofocus="autofocus"
-                required="required"/></center>
+       <!-- A (possibly clickable) logo -->
+       <div align="center">::guard.getLoginLogo(tool, discreetBox, url)</div>
 
-       <center><input type="password" name="password" id="password"
-                placeholder=":_('app_password')" required="required"/></center>
+       <h1>::_('app_name')</h1>
+       <center class="sub">:_('please_connect')</center>
+       <div class="loginSpace"></div>
+       <form id="loginForm" name="loginForm" method="post" class="login"
+             action=":f'{tool.url}/guard/enter'">
 
-       <!-- The authentication context -->
-       <center var="ctx=cfg.authContext"
-               if="ctx and ctx.chooseOnLogin">:ctx.pxOnLogin</center>
+        <!-- Login fields  -->
+        <center><input type="text" name="login" id="login" value=""
+                 placeholder=":_('app_login')" autofocus="autofocus"
+                 required="required"/></center>
 
-       <!-- Additional authentication data to carry -->
-       <input type="hidden" name="authInfo" id="authInfo"
-              value=":req.authInfo or ''"/>
+        <center><input type="password" name="password" id="password"
+                 placeholder=":_('app_password')" required="required"/></center>
 
-       <!-- Must we go to some page after login ? -->
-       <input type="hidden" name="goto" value=":req.goto or ''"/>
+        <!-- The authentication context -->
+        <center if="chooseCtx">:ctx.pxOnLogin</center>
 
-       <!-- The "submit" button -->
-       <div class="submitLogin">
-         <input type="submit" name="submit" var="label=_('app_connect')"
-                value=":label" alt=":label"/></div>
+        <!-- Additional authentication data to carry -->
+        <input type="hidden" name="authInfo" id="authInfo"
+               value=":req.authInfo or ''"/>
 
-       <!-- Forgot password ? -->
-       <div class="lostPassword" if="cfg.activateForgotPassword">
-         <a class="clickable"
-         onclick="openPopup('askPasswordReinitPopup')">:_('forgot_password')</a>
-       </div>
+        <!-- Must we go to some page after login ? -->
+        <input type="hidden" name="goto" value=":req.goto or ''"/>
 
-       <!-- Link to self-registration -->
-       <div if="cfg.selfRegister" class="autoRegister">
-        <span style="padding-right: 10px">:_('want_register')</span>
-          <a style="font-size: 90%" class="clickable"
-             onclick=":guard.getSelfRegisterJS(tool)">:_('app_register')</a>
-       </div>
-      </form>
+        <!-- The "submit" button -->
+        <div class="submitLogin">
+          <input type="submit" name="submit" var="label=_('app_connect')"
+                 value=":label" alt=":label"/></div>
 
-      <!-- Custom zone -->
-      <x>:guard.pxLoginBottom</x>
-     </div>''',
+        <!-- Forgot password ? -->
+        <div class="lostPassword" if="cfg.activateForgotPassword">
+          <a class="clickable"
+             onclick="openReinitPopup()">:_('forgot_password')</a>
+        </div>
+
+        <!-- Link to self-registration -->
+        <div if="cfg.selfRegister" class="autoRegister">
+         <span style="padding-right: 10px">:_('want_register')</span>
+           <a style="font-size: 90%" class="clickable"
+              onclick=":guard.getSelfRegisterJS(tool)">:_('app_register')</a>
+        </div>
+       </form>
+
+       <!-- Custom zone -->
+       <x>:guard.pxLoginBottom</x>
+      </div>
+     </x>''',
 
      css='''
       .loginBox {
@@ -646,7 +662,18 @@ class Guard:
         font-weight:|loginWeightPh|; text-transform:|loginTransformPh| }
       .loginSpace { height:35px }
       #rlogin { color:|popupColor| }
-     ''')
+      #rlogin::placeholder { color:lightgrey; font-style:italic }
+      .rcontent { text-align:center }
+     ''',
+
+     js='''
+       function openReinitPopup(){
+         // Open the popup
+         openPopup('reinitPopup');
+         // Set the focus on the login field in this popup;
+         document.getElementById('rlogin').focus();
+       }'''
+    )
 
     # Warning about using cookies  - - - - - - - - - - - - - - - - - - - - - - -
 

@@ -65,8 +65,6 @@ input[type^=date]    { border:none; margin-bottom:|fieldBottom|;
 input[type=date]     { width:9em; margin-bottom:0.2em }
 input[type=datetime-local] { width:12em; margin-bottom:0.4em }
 input::placeholder   { color:#666666 }
-input:invalid,
-select:invalid       { background-color:|wrongTextColor| }
 input[type=text]:read-only, input[type^=date]:disabled, select:disabled
                      { background-color:|readOnlyColor|; cursor:not-allowed }
 select[multiple]     { border:1px solid |itextBottomColor|; margin:0;
@@ -75,6 +73,9 @@ form[name=search] input[type=button] { margin:0 }
 div[contenteditable=true] { text-align:left }
 div[contenteditable=true]:empty:before { content:attr(data-placeholder);
                        color:#b0b0b0 }
+input:invalid, select:invalid { background-color:|wrongTextColor| }
+.popup input:invalid, .popup select:invalid{ background-color: transparent }
+.popup select { color:|popupColor| }
 
 .main { width:100%; border:0 }
 .mainC { font-size:93% }

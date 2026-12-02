@@ -45,7 +45,8 @@ class AuthenticationContext:
     # Part of the login form for choosing the context
     pxOnLogin = Px('''
      <select id="context" name="context"
-             var="ctxDefault=ctx.getDefaultContext(tool, user)">
+             var="ctxDefault=ctx.getDefaultContext(tool, user)"
+             required=":ctx.isMandatory(tool, True)">
       <option value="">:_('login_context')</option>
       <option for="cid, ctitle in ctx.getContexts(tool, user)" value=":cid"
               selected=":cid == ctxDefault">:ctitle</option>
