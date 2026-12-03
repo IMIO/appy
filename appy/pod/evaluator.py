@@ -68,8 +68,12 @@ class Compromiser(Evaluator):
     # Names of standard functions and statements one may not use within pod
     # expressions or statement parts.
 
-    banned = ['exec', 'eval', 'input', 'compile', 'getattr', 'setattr',
-             'hasattr', 'open', 'print', 'import', 'del', 'global', 'file']
+    banned = ['exec', 'eval', 'input', 'compile', 'globals', 'locals', 'vars',
+              'dir', 'getattr', 'setattr', 'hasattr', 'delattr', 'open',
+              'print', 'import', 'del', 'global', 'type', 'object', 'super',
+              'exit', 'quit', 'help', 'license', 'credits', 'copyright',
+              # Avoid memory overflows
+              'range', 'pow', 'bytearray', 'sorted', 'map', 'zip', 'sum']
 
     # Regular expression representing a Python method name surrounded by double
     # underscores.
