@@ -55,6 +55,21 @@ class Config:
         # The port for contacting LibreOffice (LO). You can specify a list or
         # tuple of ports, if several LO instances are running.
         self.libreOfficePort = 2002
+        # The server onto which LibreOffice runs. Most of the time, it is the
+        # same server as the caller Appy site ('localhost'), but it could be
+        # another one, as explained in https://appyframe.work/168. If several
+        # LOs are contacted (p_self.libreOfficePort is a list/tuple of ports),
+        # all those LOs must run on the same machine (p_self.libreOfficeServer).
+        self.libreOfficeServer = 'localhost'
+
+    def update(self, params):
+        '''Update Renderer p_params with p_self's attributes'''
+        if self.unoEnabledPython:
+            params['pythonWithUnoPath'] = self.unoEnabledPython
+        if self.libreOfficeServer:
+            params['ooServer'] = self.libreOfficeServer
+        if self.libreOfficePort:
+            params['ooPort'] = self.libreOfficePort
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 class Mailing:
@@ -1282,11 +1297,9 @@ class Pod(Field):
           'findImage': ImageFinder(o).find,
           'finalizeFunction': self.finalizeFunction
         }
+        # Complete parameters with the pod config attributes
         config = o.config.pod or Pod.defaultConfig
-        if config.unoEnabledPython:
-            rendererParams['pythonWithUnoPath'] = config.unoEnabledPython
-        if config.libreOfficePort:
-            rendererParams['ooPort'] = config.libreOfficePort
+        config.update(rendererParams)
         # Launch the renderer
         o.log(RENDERING % (o.id, template, fmt))
         try:
