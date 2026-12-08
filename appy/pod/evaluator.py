@@ -88,10 +88,11 @@ class Compromiser(Evaluator):
         # The regex starts with a negative lookbehind assertion and ends with a
         # negative lookahead one: the objective is to avoid matching a banned
         # name if it is part of a larger name (ie, "mycompile" will be allowed,
-        # while "compile" will not). Regarding the lookbehind assertion, a
-        # second objective is to allow a method or package-prefixed call. For
-        # example, "re.compile" is allowed, while "compile" is not.
-        return re.compile(fr'(?<![a-zA-Z0-9_.])({names})(?!\w)')
+        # while "compile" will not), or being defined as a string ('type' will
+        # be allowed). Regarding the lookbehind assertion, a second objective is
+        # to allow a method or package-prefixed call. For example, "re.compile"
+        # is allowed, while "compile" is not.
+        return re.compile(fr'(?<![a-zA-Z0-9_.\'"])({names})(?!\w)')
 
     def __init__(self, banned=None, ban__=True):
         '''Compromiser's constructor'''
