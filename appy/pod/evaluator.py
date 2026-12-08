@@ -85,7 +85,7 @@ class Compromiser(Evaluator):
         # while "compile" will not). Regarding the lookbehind assertion, a
         # second objective is to allow a method or package-prefixed call. For
         # example, "re.compile" is allowed, while "compile" is not.
-        return re.compile('(?<![a-zA-Z0-9_.])(%s)(?!\w)' % names)
+        return re.compile('(?<![a-zA-Z0-9_.\'"])(%s)(?!\w)' % names)
 
     def __init__(self, banned=None, ban__=True):
         '''Compromiser's constructor'''
