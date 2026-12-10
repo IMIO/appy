@@ -170,6 +170,20 @@ class Request(Object):
                 field.setRequestValue(template)
 
     @classmethod
+    def getContentType(class_, headers):
+        '''Returns, as a 2-tuple, the content-type and additional data (charset,
+           boundary,...) one may find at header key "Content-Type".'''
+        r = headers['Content-Type']
+        if not r: return None, None
+        i = r.find(';')
+        if i != -1:
+            more = r[i+1:].strip()
+            r = r[:i].strip()
+        else:
+            more = None
+        return r, more
+
+    @classmethod
     def create(class_, handler):
         '''Analyses various elements from an incoming HTTP request (GET
            parameters, POST form data, cookies) and creates a Request object for
@@ -180,19 +194,20 @@ class Request(Object):
         qs = handler.parsedPath.query
         if qs: req.parse(qs)
         # Get POST form data if any
-        contentType = handler.headers['Content-Type']
+        headers = handler.headers
+        contentType, more = class_.getContentType(headers)
         if contentType:
             # Get the request length and content
-            length = handler.headers['Content-Length']
+            length = headers['Content-Length']
             if length is None:
                 handler.log('app', 'warning', EMPTY_POST % contentType)
                 return req
             content = handler.rfile.read(int(length))
             # Several content formats are possible
-            if contentType.startswith('multipart/form-data'):
+            if contentType == 'multipart/form-data':
                 # Form elements are encoded in a "multi-part" message, whose
                 # elements are separated by some boundary text.
-                boundary = contentType[contentType.index('boundary=')+9:]
+                boundary = more[9:]
                 req.parseMultiPart(content, f'--{boundary}'.encode())
             else:
                 # Call the appropriate parser method

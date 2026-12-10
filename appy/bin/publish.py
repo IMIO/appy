@@ -10,13 +10,13 @@ from pathlib import Path
 import os, sys, shutil, time
 
 import appy
+from appy.utils import bn
 from appy.bin import Program
 from appy.utils.loc import Counter
 from appy.utils import executeCommand
 from appy.utils.path import cleanFolder, getOsTempFolder, FolderDeleter
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-bn = '\n'
 HELP_COM = 'Use this if you want to build the commercial version of Appy.'
 RUN_CMD  = 'Executing %s...'
 PUB_APPY = 'Publishing Appy %s for Python 2 & 3...'

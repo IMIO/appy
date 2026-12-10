@@ -22,10 +22,9 @@ UPDATING_F  = 'Updating %s...'
 ACT_DONE    = 'Done.'
 
 # File templates - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# <site>/bin/site
-site = """
-#!{self.python}
 
+# A part being common to bin/site and bin/deploy
+managePaths = '''
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 import sys
 from pathlib import Path
@@ -43,6 +42,13 @@ for path in paths:
     path = str(path)
     if path not in sys.path:
         sys.path.insert(0, path)
+'''
+
+# <site>/bin/site
+site = """
+#!{self.python}
+
+%s
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Import Appy after sys.path has been updated
@@ -52,28 +58,22 @@ from appy.bin.run import Run
 if __name__ == '__main__':
     Run().run(site, app, ext)
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-"""
+""" % managePaths
 
 # <site>/bin/deploy
 deploy = """
 #!{self.python}
 
-#- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-import sys
-
-lib = '{self.folder}/lib'
-if lib not in sys.path:
-    sys.path.insert(0, lib)
-
-from appy.bin.deploy import Deploy
+%s
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 if __name__ == '__main__':
     sys.argv.insert(1, '{self.folder}')
     sys.argv.insert(1, '{self.app}')
+    from appy.bin.deploy import Deploy
     Deploy().run()
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-"""
+""" % managePaths
 
 # <site>/config.py
 config = """

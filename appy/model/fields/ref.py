@@ -3149,9 +3149,10 @@ class Ref(Field):
         if not self.separator: return ''
         sep = self.separator(o, previous, next)
         if not sep: return ''
-        css = ' class="%s"' % sep.css if sep.css else ''
-        return '<tr><td colspan="%d"><div%s>%s</div></td></tr>' % \
-               (len(columns), css, sep.translated or o.translate(sep.label))
+        css = f' class="{sep.css}"' if sep.css else ''
+        text = sep.translated or o.translate(sep.label)
+        return f'<tr><td colspan="{len(columns)}"><div{css}>{text}</div></td>' \
+               f'</tr>'
 
     def getActions(self, o):
         '''Return the custom actions that must be shown among global actions'''
