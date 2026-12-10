@@ -21,6 +21,7 @@ KO_PERM     = '%s ⛁ %s: « %s » disallowed%s.'
 AUTH_KO     = 'Authentication failed with login %s.'
 AUTH_OK     = 'Logged in.'
 LOGGED_OUT  = 'Logged out.'
+KO_TEXT     = "Unallowed 💣 Tentative logged 👁 I see U"
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 class Config:
@@ -124,7 +125,7 @@ class Unauthorized(Exception):
 
     def __init__(self, text, translated=None, redirect=None):
         # p_text contains technical details about the error
-        super().__init__(text)
+        super().__init__(text or KO_TEXT)
         # p_translated contains a potentially translated, human-targeted message
         self.translated = translated
         # By default (p_redirect is None), when an Unauthorized exception is

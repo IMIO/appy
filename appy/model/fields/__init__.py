@@ -778,7 +778,7 @@ class Field:
 
         # Standard marshallers are provided for converting values of this field
         # into XML. If you want to customize the marshalling process, you can
-        # define a method in "xml" that will accept a field value and will
+        # define a method in p_xml that will accept a field value and will
         # return a possibly different value. Be careful: do not return a chunk
         # of XML here! Simply return an alternate value, that will be
         # XML-marshalled.
