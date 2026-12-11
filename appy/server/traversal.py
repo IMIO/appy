@@ -147,16 +147,19 @@ class Traversal:
         return part
 
     def getObject(self, part):
-        '''Tries to get an object from "part" which is a part of the URL path'''
+        '''Tries to get an object from p_part, which is a part of the URL
+           path.'''
         if part:
-            id = self.asObjectId(part)
-            r = self.handler.server.database.getObject(self.handler, id)
+            iD = self.asObjectId(part)
+            r = self.handler.server.database.getObject(self.handler, iD)
             if not r: raise NotFound(self.getPath())
         else:
             # If "part" is empty, (path is "/"), use the tool as default object
             r = self.tool
-        # Check if the user is allowed to consult this object
-        self.handler.guard.allows(r, raiseError=True)
+        # Check if the user is allowed to consult this object. Calling
+        # guard.mayView and not guard.allows ensures application of additional,
+        # beyond-worklow security, as potentially defined by o.mayView.
+        self.handler.guard.mayView(r, raiseError=True)
         return r
 
     def getSpecialObject(self, name):
@@ -451,7 +454,7 @@ class Traversal:
             length = len(parts)
             i = 0
             # Define the previously traversed part. It is None for a main
-            # traversal, or an already filled self.r in the case of a
+            # traversal, or an already filled p_self.r in the case of a
             # sub-traversal.
             previous = self.r
             while i < length:
