@@ -104,7 +104,7 @@ class State:
            is specified, roles are added to those permissions only. Else, roles
            are added for every permission within self.permissions.'''
         # Standardize parameters
-        if type(roles) not in sequenceTypes: roles = (roles,)
+        if type(roles) not in sequenceTypes: roles = roles,
         if isinstance(permissions, str): permissions = permissions,
         for perm, existingRoles in self.permissions.items():
             if permissions and perm not in permissions: continue
@@ -133,8 +133,8 @@ class State:
     def setRoles(self, roleNames, permissions=()):
         '''Sets p_rolesNames for p_permissions if not empty, for every
            permission in self.permissions else.'''
-        if isinstance(roleNames, str): roleNames = (roleNames,)
-        if isinstance(permissions, str): permissions = (permissions,)
+        if isinstance(roleNames, str): roleNames = roleNames,
+        if isinstance(permissions, str): permissions = permissions,
         for perm in self.permissions:
             if permissions and perm not in permissions: continue
             roles = self.permissions[perm] = {}
@@ -146,7 +146,7 @@ class State:
         '''Replaces p_oldRoleName by p_newRoleName. If p_permissions is
            specified, the replacement is restricted to those permissions. Else,
            replacements apply to the whole dict self.permissions.'''
-        if isinstance(permissions, str): permissions = (permissions,)
+        if isinstance(permissions, str): permissions = permissions,
         for perm, roles in self.permissions.items():
             if permissions and (perm not in permissions): continue
             # Find and replace p_oldRoleName with p_newRoleName
