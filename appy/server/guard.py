@@ -306,7 +306,6 @@ class Guard:
         '''May the user view this p_o(bject) ? p_permission can be a field-
            specific permission. If p_raiseError is True, if the user may not
            view p_o, an error is raised.'''
-        if o.iid == 40799: return
         # Standard p_permission check may already have been performed (ie, by
         # the traversal); in that case, m_mayView could be called with
         # p_permission being None.
