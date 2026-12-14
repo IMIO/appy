@@ -1400,12 +1400,12 @@ class Base:
      <tr var="io=initiator.o;
               ifield=initiator.field;
               *=ifield.initPx(io, req, _ctx_) if _ctx_.ajaxSingle else None;
-              ohook=ifield.getHookFor(o);
+              mayView=guard.mayView(o);
+              ohook=ifield.getHookFor(o, mayView);
               backHook=ohook if layout == 'cell' else None;
               target=ui.LinkTarget(ifield.class_, backHook, ifield.viaPopup);
               objectIndex=ifield.getIndexOf(io, o, raiseError=False);
               cbId=f'{hook}_{currentNumber}';
-              mayView=guard.mayView(o);
               id=o.iid"
          id=":ohook" class=":tiedClass.getCssFor(o, 'row')">
       <x for="col in columns" var2="field=col.field">:col.pxCellRef</x>
@@ -1418,9 +1418,9 @@ class Base:
 
     # The object, as shown in a list of search results
     pxResult = Px('''
-     <tr var="id=o.iid; ohook=mode.getHookFor(o); mayView=guard.mayView(o);
+     <tr var="mayView=guard.mayView(o); ohook=mode.getHookFor(o, mayView);
               backHook=ohook; cbId=f'{mode.checkboxesId}_{currentNumber}';
-              objectIndex=mode.getObjectIndex(o)"
+              objectIndex=mode.getObjectIndex(o); id=o.iid"
          id=":ohook" class=":mode.class_.getCssFor(o, 'row')">
       <x for="col in mode.columns" var2="field=col.field">:col.pxCell</x>
 

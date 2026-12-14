@@ -252,16 +252,18 @@ class Mode:
         '''To be overridden by subclasses for adding Ajax parameters
            (see m_getAjaxData above)'''
 
-    def getHookFor(self, o):
+    def getHookFor(self, o, mayView):
         '''When p_o is shown within a list/grid/... of search results, this
            method computes the ID of the ajax-refreshable hook tag containing
            p_o.'''
-        # Currently, this tag is only made of the object ID. Tthis could lead to
+        # Currently, this tag is only made of the object ID. This could lead to
         # problems if several searches are shown on the same page. The solution
-        # would be to prefix the ID with the search name. But some searchs do
+        # would be to prefix the ID with the search name. But some searches do
         # not have any name or have a long name (being found within other
         # fields).
-        return str(o.iid)
+        #
+        # If the object can't be viewed, don't reveal its iid
+        return str(o.iid) if mayView else ''
 
     def getAjaxDataRow(self, o, rhook, **params):
         '''Initializes an AjaxData object on the DOM node corresponding to the

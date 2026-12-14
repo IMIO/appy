@@ -2768,11 +2768,12 @@ class Ref(Field):
         return "new AjaxData('%s/%s/view', 'GET', %s, '%s')" % \
                (o.url, self.name, params, hook)
 
-    def getHookFor(self, o):
+    def getHookFor(self, o, mayView):
         '''When p_o is shown as a tied object from p_self, this method computes
            the ID of the ajax-refreshable hook tag containing p_o (row in a
            list, div in a grid...).'''
-        return '%s_%d' % (self.name, o.iid)
+        # If the object can't be viewed, don't reveal its iid
+        return f'{self.name}_{o.iid}' if mayView else ''
 
     def getAjaxDataRow(self, o, ohook, parentHook, inPickList, **params):
         '''Initializes an AjaxData object on the DOM node corresponding to
