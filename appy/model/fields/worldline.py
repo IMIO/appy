@@ -8,14 +8,13 @@ import datetime, hmac, hashlib, base64
 from appy import n
 from appy.px import Px
 from appy.model.fields import Field
-from appy.utils import formatNumber
 from appy.utils.client import Resource
+from appy.utils import formatNumber, bn
 from appy.model.utils import Object as O
 from appy.ui.layout import LayoutF, Layouts
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 CALL_MIS   = 'A method must be placed in attribute "%s".'
-
 API        = 'Worldline API ::'
 TOKEN_ID   = f'{API} %s :: Got tokenization ID %s'
 CO_ID      = f'{API} %s :: Got checkout ID %s'
@@ -33,9 +32,6 @@ BACKM_KO   = f'{API} %s :: Worldline /back redirect without RETURNMAC.'
 BACK_WRONG = f'{API} %s :: Worldline messy /back redirect.'
 BACK_IDKO  = f'{API} %s :: Worldline /back hosted checkout ID and/or ' \
              f'RETURNMAC mismatch: ours are %s/%s, WL is %s/%s.'
-
-#- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-bn = '\n'
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 class Config:

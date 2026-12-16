@@ -360,20 +360,22 @@ def executeCommand(cmd, stdin=None, env=None, shell=False, stringOutput=True,
     # (see subprocess.Popen doc).
     if wait:
         stdin = subprocess.PIPE if input_ else stdin
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stdin=stdin,
-                                stderr=subprocess.PIPE, env=env, shell=shell)
-        if input_ and isinstance(input_, str):
-            input_ = input_.encode()
-        out, err = proc.communicate(input=input_)
-        # The output may be a binary file as well: p_stringOutput may need to be
-        # False in that case.
-        if stringOutput and isinstance(out, bytes):
-            out = out.decode()
-        if stringOutput and isinstance(err, bytes):
-            err = err.decode()
-        r = out, err
+        with subprocess.Popen(cmd, stdout=subprocess.PIPE, stdin=stdin, \
+                              stderr=subprocess.PIPE, env=env, \
+                              shell=shell) as proc:
+            if input_ and isinstance(input_, str):
+                input_ = input_.encode()
+            out, err = proc.communicate(input=input_)
+            # The output may be a binary file as well: p_stringOutput may need
+            # to be False in that case.
+            if stringOutput and isinstance(out, bytes):
+                out = out.decode()
+            if stringOutput and isinstance(err, bytes):
+                err = err.decode()
+            r = out, err
     else:
-        r = subprocess.Popen(cmd, env=env, shell=shell).pid
+        with subprocess.Popen(cmd, env=env, shell=shell) as proc:
+            r = proc.pid
     return r
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
