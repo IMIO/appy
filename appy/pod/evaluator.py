@@ -73,6 +73,17 @@ class Compromiser(Evaluator):
     # underscores.
     underscored = re.compile('__\w+__')
 
+    # In order to compute the regex allowing to find a banned term, we need to
+    # define the term's chars being allowed immediately before and after each
+    # term. Let's call this the term's "surroundings". For example, if "compile"
+    # is a banned term, "re.compile" should not: the dot should be part of the
+    # surroundings. Any other alphanumeric char should also be part of the
+    # term's surroundings: "mycompile", "compileme", or "compile123" must be
+    # allowed. Similarly, chars representing single (') and double (") quotes
+    # are part of the surroundings: finding the termr "compile" within a string
+    # is not a problem.
+    bannedSurroundings = '[a-zA-Z0-9_.\'"\-]'
+
     @classmethod
     def getBannedRex(class_, banned=None):
         '''Builds and return the regular expression allowing to detect the use
@@ -81,11 +92,11 @@ class Compromiser(Evaluator):
         names = '|'.join(banned or class_.banned)
         # The regex starts with a negative lookbehind assertion and ends with a
         # negative lookahead one: the objective is to avoid matching a banned
-        # name if it is part of a larger name (ie, "mycompile" will be allowed,
-        # while "compile" will not). Regarding the lookbehind assertion, a
-        # second objective is to allow a method or package-prefixed call. For
-        # example, "re.compile" is allowed, while "compile" is not.
-        return re.compile('(?<![a-zA-Z0-9_.\'"])(%s)(?!\w)' % names)
+        # name if it is part of a larger name. See explanations about
+        # v_bannedSurroudings hereabove: it stores the regex part defining these
+        # assertions.
+        suR = class_.bannedSurroundings
+        return re.compile('(?<!%s)(%s)(?!%s)' % (suR, names, suR))
 
     def __init__(self, banned=None, ban__=True):
         '''Compromiser's constructor'''
