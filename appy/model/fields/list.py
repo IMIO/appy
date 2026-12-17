@@ -650,10 +650,11 @@ class List(Field):
     def store(self, o, value):
         '''Converts p_value to its persistent counterpart if it is a standard
            one.'''
-        # This could also work for a persistent mapping, if p_self is a Dict
-        # field, but the Dict sub-class has his own m_store method.
-        typE = self.storableTypes
-        value = typE(value) if not isinstance(value, typE) else value
+        # This method could also work for a persistent mapping, if p_self is a
+        # Dict field, but the Dict sub-class has his own m_store method.
+        if value is not None:
+            typE = self.storableTypes
+            value = typE(value) if not isinstance(value, typE) else value
         return super().store(o, value)
 
     def getCopyValue(self, o):
