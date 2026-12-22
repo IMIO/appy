@@ -172,19 +172,20 @@ class Layout:
     # not be defined by the cell layout, but by the outer column layout.
 
     pxRender = Px('''
-     <table var="layoutCss=table.css;
-                 inTd=layout=='cell' and bool(column)|False"
+     <table var="inTd=layout=='cell' and bool(column)|False"
        cellpadding=":table.cellpadding" cellspacing=":table.cellspacing"
        width=":'' if inTd else table.width"
        align=":'' if inTd else ui.Language.flip(table.align, dir)"
-       class=":f'{tagCss} {layoutCss}'.strip() if tagCss else layoutCss"
-       style=":table.style" id=":tagId" name=":tagName">
+       class=":table.getMainCss(tagCss)" style=":table.style"
+       id=":tagId" name=":tagName">
+
       <!-- The table header row -->
       <tr if="table.headerRow" valign=":table.headerRow.valign">
        <th for="cell in table.headerRow.cells" width=":cell.width"
            align=":ui.Language.flip(cell.align, dir)">
        </th>
       </tr>
+
       <!-- The table content -->
       <tr for="row in table.rows" valign=":row.valign">
        <td for="cell in row.cells" colspan=":cell.basis"
@@ -329,6 +330,14 @@ class Layout:
                 # Do not update editLayout.layoutString, too tricky
                 content = self.rows[0].cells[0].content
                 content.insert(1, Layout.pxs['r'])
+
+    def getMainCss(self, moreCss):
+        '''Returns the CSS classes to apply to the main tag represenring
+           p_self.'''
+        r = self.css or ''
+        if moreCss:
+            r = f'{r} {moreCss}' if r else moreCss
+        return r
 
     def __repr__(self): return f'‹Layout {self.layoutString}›'
 

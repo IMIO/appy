@@ -11,6 +11,7 @@ from .phase import Page
 from ..utils import Fake
 from appy.utils import bn
 from ..totals import Totals
+from .slavery import Slavery
 from ..utils import Object as O
 from .group import Group, UiGroup
 from appy.ui.layout import Layouts
@@ -336,7 +337,7 @@ class Field:
       isMultiple=field.isMultiValued();
       masterCss=f'master_{name}' if field.slaves else '';
       tagCss=tagCss|None;
-      tagCss=field.getTagCss(tagCss, layout);
+      tagCss=field.getTagCss(o, tagCss, layout);
       o=o or tool;
       tagId=f'{o.iid}_{name}';
       tagName='slave' if field.hasMaster(isSearch) else '';
@@ -943,7 +944,11 @@ class Field:
         masterData = self.getMasterData()
         if not masterData: return True
         master, masterValue = masterData
-        if masterValue and callable(masterValue): return True
+        vType = Slavery.getMethodType(masterValue)
+        # An ajax-based slave cannot be hidden by a master/slave relationship
+        if masterValue and vType == Slavery.VAL: return True
+        # Resolve p_masterValue if it is a method
+        if vType == Slavery.VIS: masterValue = masterValue[0](o)
         # Get the master value from the request
         req = o.req
         if (master.name not in req) and (self.name in req):
@@ -952,8 +957,8 @@ class Field:
             # not prevent this value from being taken into account.
             return True
         reqValue = master.getRequestValue(o)
-        # reqValue can be a list or not
-        if type(reqValue) not in utils.sequenceTypes:
+        # v_reqValue can be a list or not
+        if not isinstance(reqValue, utils.sequenceTypes):
             # v_masterValue is standardized as a list. Consequently, if the
             # request value is empty (materialized by an empty string), and
             # v_masterValue is empty (materialized by an empty list), the master
@@ -974,7 +979,7 @@ class Field:
         if isinstance(self.group, __builtins__['dict']):
             for lay, group in self.group.items():
                 if lay != layout: continue
-                return group and (group.style == 'grid')
+                return group and group.style == 'grid'
             return
         return self.group.style == 'grid'
 
@@ -1046,7 +1051,7 @@ class Field:
         # - if "masterValue" is a method, the value(s) of the slave field will
         #   be returned by this method, depending on the master value(s) that
         #   are given to it, as its unique parameter.
-        self.masterValue = utils.initMasterValue(masterValue)
+        self.masterValue = Slavery.initMasterValue(masterValue)
 
     def hasMaster(self, isSearch):
         '''Has p_self a master that must not be snubbed ?'''
@@ -1574,13 +1579,13 @@ class Field:
         return bool(self.getAttribute(o, 'readonly'))
 
     def setSlave(self, slaveField, masterValue):
-        '''Sets p_slaveField as slave of this field. Normally, master/slave
-           relationships are defined when a slave field is defined. At this time
-           you specify parameters "master" and "masterValue" for this field and
-           that's all. This method is used to add a master/slave relationship
-           that was not initially foreseen.'''
+        '''Sets p_slaveField as slave of this field'''
+        # Normally, master/slave relationships are defined when a slave field is
+        # defined. At this time you specify parameters "master" and
+        # "masterValue" for this field and that's all. This method is used to
+        # add a master/slave relationship that was not initially foreseen.
         slaveField.master = self
-        slaveField.masterValue = utils.initMasterValue(masterValue)
+        slaveField.masterValue = Slavery.initMasterValue(masterValue)
         if slaveField not in self.slaves:
             self.slaves.append(slaveField)
         # Master's init method may not have been called yet
@@ -1599,17 +1604,7 @@ class Field:
            it can be different (see Field sub-classes).'''
         return self.name
 
-    def getMasterCss(self, master, layout):
-        '''Get the CSS class(es) to set on a tag corresponding to a field having
-           this p_master.'''
-        r = f'slave*{master.getMasterTag(layout)}*'
-        if not callable(self.masterValue):
-            r += '*'.join(self.masterValue)
-        else:
-            r += '+'
-        return r
-
-    def getTagCss(self, tagCss, layout):
+    def getTagCss(self, o, tagCss, layout):
         '''Gets the CSS class(es) that must apply to XHTML tag representing this
            field in the ui. p_tagCss may already give some base class(es).'''
         r = []
@@ -1622,9 +1617,10 @@ class Field:
         if master:
             if isinstance(master, Field):
                 # A single master
-                css = self.getMasterCss(master, layout)
+                css = Slavery.getSlaveCss(o, master, self, layout)
             else: # Several masters
-                css = ' '.join([self.getMasterCss(m, layout) for m in master])
+                css = [Slavery.getSlaveCss(o, m, self, layout) for m in master]
+                css = ' '.join(css)
             r.insert(0, css)
         # Define a base CSS class when the field is a sub-field in a List
         if isInner: r.append('no')

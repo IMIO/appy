@@ -166,15 +166,6 @@ class No:
     def __repr__(self): return f'‹No: {self.msg}›'
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-def initMasterValue(v):
-    '''Standardizes p_v as a list of strings, excepted if p_v is a method'''
-    if callable(v): return v
-    if not isinstance(v, bool) and not v: r = []
-    elif type(v) not in sequenceTypes: r = [v]
-    else: r = v
-    return [str(v) for v in r]
-
-#- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 def encodeData(data, encoding=None):
     '''Applies some p_encoding to string p_data, but only if an p_encoding is
        specified.'''

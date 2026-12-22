@@ -3,6 +3,7 @@
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 from appy.px import Px
+from .slavery import Slavery
 from appy import ui, utils, n
 
 # Error messages - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -89,7 +90,7 @@ class Group:
         # "labelCss" is the CSS class that will be applied to the group label
         self._setLabelCss(labelCss, style)
         self.master = master
-        self.masterValue = utils.initMasterValue(masterValue)
+        self.masterValue = Slavery.initMasterValue(masterValue)
         if master: master.slaves.append(self)
         self.masterSnub = masterSnub
         self.label = label # See similar attribute on the Field class
@@ -331,9 +332,9 @@ class UiGroup:
       .gridE>tbody>tr>td:nth-child(even) { font-size:|gridEFFSize| }
       .xhtml .gridV>tbody>tr>td { padding:0 }''')
 
-    # PX that renders a group of fields (the group is referred as var "field")
+    # PX that renders a group of fields (the group is referred as v_field)
     pxRender = Px('''
-     <x var="groupCss=field.getCss(layout);
+     <x var="groupCss=field.getCss(o, layout);
              tagName='slave' if field.master else '';
              tagId=f'{o.iid}_{field.name}'">:field.pxFromStyle()</x>''')
 
@@ -467,7 +468,7 @@ class UiGroup:
         if parent and (parent.style in ('tabs', 'grid')): return
         return self.hasLabel or self.hasDescr
 
-    def getCss(self, layout):
+    def getCss(self, o, layout):
         '''Returns the CSS class(es) to apply to p_self's main tag'''
         r = []
         # Get a potential CSS class depending on p_self's style and p_layout
@@ -478,8 +479,7 @@ class UiGroup:
                 r.append(css)
         # Add a potential class, depending on master/slave links
         if self.master:
-            masterTag = self.master.getMasterTag(layout)
-            css = f'slave*{masterTag}*{"*".join(self.masterValue)}'
+            css = Slavery.getSlaveCss(o, self.master, self, layout)
             r.append(css)
         # Add p_self.css if defined
         if self.css:
