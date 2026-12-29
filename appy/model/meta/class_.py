@@ -41,7 +41,7 @@ from appy.model.fields.computed import Computed
 from appy.model.workflow.localRoles import LocalRoles
 from appy.model.fields.phase import Page as FieldPage
 
-# Errors - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+#- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 NAME_KO     = 'You have defined a field or search named "%s" on class "%s". ' \
               'This name is not allowed.'
 CR_LOC_ROLE = '%s: local role "%s" cannot be used as creator.'

@@ -5,6 +5,7 @@
 # ~license~
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+from appy.utils import bn
 from appy.model.base import Base
 from appy.model.root import Model
 
@@ -25,9 +26,6 @@ UP_NAME    = '%s must start with a lowercase letter. This rule holds for any ' \
 LOW_NAME   = 'Name of %s "%s" must start with an uppercase letter.'
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-bn = '\n'
-
-#- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 class Meta:
     '''Abstract base class representing a Appy class or workflow'''
 
@@ -43,6 +41,8 @@ class Meta:
       'localRoles': None, # The object's local roles
       'locks'     : None, # Locks on object pages
       'default'   : None, # Default page name for object traversal
+      # Python functions that may provoke name clashes if used in PXs
+      'range'     : None,
     }
 
     @classmethod

@@ -372,14 +372,14 @@ class UiGroup:
 
     def __init__(self, group, page, className, content='fields'):
         '''A UiGroup can group various kinds of elements: fields, searches,
-           transitions... The type of content that one may find in this group
-           is given in p_content.
-           * p_group      is the Group instance corresponding to this UiGroup;
-           * p_page       is the Page instance where the group is rendered (for
-                          transitions, it corresponds to a virtual page
-                          "workflow");
-           * p_className  is the name of the class that holds the elements to
-                          group.'''
+           transitions, etc.'''
+        # p_content    defines the type of content one may find in this group ;
+        # p_group      is the Group instance corresponding to this UiGroup ;
+        # p_page       is the Page instance where the group is rendered (for
+        #              transitions, it corresponds to a virtual page
+        #              "workflow") ;
+        # p_className  is the name of the class that holds the elements to
+        #              group.
         self.type = 'group'
         # All p_group attributes become self attributes. This is required
         # because a UiGroup, in some PXs, must behave like a Field (ie, have
@@ -465,7 +465,7 @@ class UiGroup:
            exists, because it is rendered elsewhere.'''
         if self.style == 'fieldset': return
         parent = self.group.group
-        if parent and (parent.style in ('tabs', 'grid')): return
+        if parent and parent.style in ('tabs', 'grid'): return
         return self.hasLabel or self.hasDescr
 
     def getCss(self, o, layout):
